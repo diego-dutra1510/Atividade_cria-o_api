@@ -1,9 +1,11 @@
 import { filmes, clientes } from "./banco-fake.js"
 import express from "express"
+import cors from "cors"
 
 const app = express();
 
 app.use(express.json());
+app.use(cors())
 
 app.get('/filmes', (request, response) => {
     return response.json(filmes);
@@ -13,17 +15,64 @@ app.get('/clientes', (request, response) => {
     return response.json(clientes);
 });
 
-app.get('/filmes/:genero_filme', (request, response) => {
+app.get('/filmes/:id', (request, response) => {
 
-    const genero_filme = request.params.genero_filme;
+    const id_filme = request.params.id;
 
-    const filme_filtrado = filmes.find(f => f.genero.toLowerCase() === genero_filme.toLowerCase());
+    const filme_filtrado = filmes.find(f => f.id == id_filme);
 
     if (!filme_filtrado) {
         return response.status(404).json({ mensagem: "Filmes não encontrados" });
     }
 
     return response.json(filme_filtrado);
+});
+
+app.put('/filmes/:id', (request, response) => {
+
+    const id_filme = request.params.id;
+    const filme_filtrado = filmes.find(f => f.id == id_filme);
+
+    if (!filme_filtrado) {
+        return response.status(404).json({ mensagem: "Filme não encontrado." });
+    }
+
+    const { nome, genero, nota } = request.body;
+
+    filme_filtrado.nome = nome;
+    filme_filtrado.genero = genero;
+    filme_filtrado.nota = nota;
+
+    return response.json(filme_filtrado);
+});
+
+app.post('/filmes', (request, response) => {
+
+    const { nome, genero, img, nota } = request.body;
+    const filme = {
+        id: filmes.length + 1,
+        nome,
+        genero,
+        img,
+        nota
+    }
+    filmes.push(filme);
+    return response.json(filmes);
+
+});
+
+app.delete('/filmes/:id', (request, response) => {
+    const id_filme = Number(request.params.id);
+
+    const index = filmes.findIndex(f => f.id === id_filme);
+
+    if (index === -1) {
+        
+    }
+
+    filmes.splice(index, 1);
+
+    return response.json(filmes);
 });
 
 app.get('/clientes/:id', (request, response) => {
